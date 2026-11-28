@@ -21,7 +21,7 @@ import time
 
 from voice.holds import Holds
 
-PREBUFFER_S = 0.5
+PREBUFFER_S = 1.2        # head start before speaking: the voice makes speech barely faster than it plays it, and slower under load
 LISTEN_WAIT_S = 20.0
 LISTEN_MAX_S = 30.0
 MIN_SPEECH_S = 0.3
@@ -247,6 +247,11 @@ class Worker:
             emit(event="heard", id=job_id, text="", reason="too short", audio_s=round(seconds, 2))
             return
         audio = self.np.frombuffer(pcm, dtype=self.np.int16).astype(self.np.float32) / 32768.0
+        from voice import denoise
+        audio, has_speech = denoise.clean(audio)
+        if not has_speech:   # only background noise: say so, rather than let the model invent words from it
+            emit(event="heard", id=job_id, text="", reason="only background noise", audio_s=round(seconds, 2))
+            return
         self.transcribe(job_id, audio, seconds)
 
     def transcribe(self, job_id: int, audio, seconds: float) -> None:

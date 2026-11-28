@@ -32,14 +32,17 @@ class FakePs(http.server.BaseHTTPRequestHandler):
 
 class OptionTests(unittest.TestCase):
     def test_voice_on_keeps_the_model_on_the_cpu(self):
-        self.assertEqual(model_options(None, r"D:\JARVIS\voice", 0), {"num_gpu": 0})
+        opts = model_options(None, r"D:\JARVIS\voice", 0)
+        self.assertEqual(opts["num_gpu"], 0)
+        self.assertGreaterEqual(opts["num_thread"], 4)   # and it leaves cores to the voice
+        self.assertEqual(model_options(None, r"D:\JARVIS\voice", 6)["num_thread"], 6)   # an explicit count wins
 
     def test_voice_off_sets_nothing_so_the_server_uses_the_gpu_as_far_as_memory_allows(self):
         self.assertEqual(model_options(None, None, 0), {})
         self.assertNotIn("num_gpu", model_options(None, "", 0))
 
     def test_an_explicit_choice_always_wins(self):
-        self.assertEqual(model_options(0, None, 0), {"num_gpu": 0})                    # CPU even without voice
+        self.assertEqual(model_options(0, None, 0), {"num_gpu": 0})                    # CPU even without voice, no thread cap
         self.assertEqual(model_options(99, r"D:\JARVIS\voice", 0), {"num_gpu": 99})    # GPU even with voice
         self.assertEqual(model_options(20, None, 0), {"num_gpu": 20})                  # partial offload
 

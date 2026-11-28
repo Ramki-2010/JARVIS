@@ -42,6 +42,10 @@ def model_options(num_gpu, voice_root, num_thread) -> dict:
         options["num_gpu"] = 0
     if num_thread and num_thread > 0:
         options["num_thread"] = num_thread
+    elif voice_root and options.get("num_gpu") == 0:
+        # a model on the CPU would take every core and starve the voice (measured: speech made 2x slower than it plays);
+        # a third of the logical cores leaves the rest to the voice
+        options["num_thread"] = max(4, (os.cpu_count() or 12) // 3)
     return options
 
 
