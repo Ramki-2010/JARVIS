@@ -88,10 +88,11 @@ class Worker:
             pass
         # Speech in is optional: if its libraries cannot load (for example Windows Smart App Control blocks a
         # compiled file), the voice still speaks and the keyboard still works.
-        # The engine built on torch is preferred: it adds no compiled library of its own, so Smart App Control
-        # has nothing new to block. The older engine (ctranslate2) is only a fallback.
+        # The first choice is faster-whisper small.en on the CPU (ctranslate2): as accurate, loads in seconds and uses no
+        # GPU memory. The engine built on torch is the fallback: it adds no compiled library of its own, so it still works
+        # where Windows Smart App Control is on and blocks ctranslate2 (measured 2026-11-13).
         problems = []
-        for loader in (self._load_torch_stt, self._load_ct2_stt):
+        for loader in (self._load_ct2_stt, self._load_torch_stt):
             try:
                 self.stt = loader()
                 self.stt_problem = ""
@@ -131,7 +132,11 @@ class Worker:
 
     def _load_ct2_stt(self):
         from faster_whisper import WhisperModel
-        model = WhisperModel(os.path.join(self.root, "models", "whisper", "small.en"), device="cpu", compute_type="int8")
+        spec = self.cfg.get("stt_ct2") or {}
+        path = os.path.join(self.root, spec.get("dir", os.path.join("models", "whisper", "small.en")))
+        if spec.get("sha256") and sha256(os.path.join(path, "model.bin")) != spec["sha256"]:
+            raise RuntimeError("the speech-recognition model does not match its record; not loading it")
+        model = WhisperModel(path, device="cpu", compute_type="int8")
 
         def run(audio) -> str:
             segments, _ = model.transcribe(audio, language="en", beam_size=1, vad_filter=False, condition_on_previous_text=False)
