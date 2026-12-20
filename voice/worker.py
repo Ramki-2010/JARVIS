@@ -21,7 +21,7 @@ import time
 
 from voice.holds import Holds
 
-PREBUFFER_S = 0.5
+PREBUFFER_S = 1.2        # head start before speaking: the voice makes speech barely faster than it plays it, and slower under load
 LISTEN_WAIT_S = 20.0
 LISTEN_MAX_S = 30.0
 MIN_SPEECH_S = 0.3
@@ -88,8 +88,10 @@ class Worker:
             pass
         # Speech in is optional: if its libraries cannot load (for example Windows Smart App Control blocks a
         # compiled file), the voice still speaks and the keyboard still works.
-        # The engine built on torch is preferred: it adds no compiled library of its own, so Smart App Control
-        # has nothing new to block. The older engine (ctranslate2) is only a fallback.
+        # The engine built on torch (on the GPU) is first: measured 2026-12-20 it recognises a 5 s clip in 0.6-0.9 s every time,
+        # while faster-whisper small.en on the CPU took 1.0 s once and 5.7-7.5 s in the next five runs on the same machine.
+        # It also adds no compiled library of its own, so Windows Smart App Control has nothing new to block.
+        # faster-whisper (ctranslate2) is the fallback.
         problems = []
         for loader in (self._load_torch_stt, self._load_ct2_stt):
             try:
@@ -131,7 +133,11 @@ class Worker:
 
     def _load_ct2_stt(self):
         from faster_whisper import WhisperModel
-        model = WhisperModel(os.path.join(self.root, "models", "whisper", "small.en"), device="cpu", compute_type="int8")
+        spec = self.cfg.get("stt_ct2") or {}
+        path = os.path.join(self.root, spec.get("dir", os.path.join("models", "whisper", "small.en")))
+        if spec.get("sha256") and sha256(os.path.join(path, "model.bin")) != spec["sha256"]:
+            raise RuntimeError("the speech-recognition model does not match its record; not loading it")
+        model = WhisperModel(path, device="cpu", compute_type="int8")
 
         def run(audio) -> str:
             segments, _ = model.transcribe(audio, language="en", beam_size=1, vad_filter=False, condition_on_previous_text=False)
@@ -247,11 +253,22 @@ class Worker:
             emit(event="heard", id=job_id, text="", reason="too short", audio_s=round(seconds, 2))
             return
         audio = self.np.frombuffer(pcm, dtype=self.np.int16).astype(self.np.float32) / 32768.0
-        self.transcribe(job_id, audio, seconds)
+        from voice import denoise
+        loudness = denoise.level(audio)   # measured before the level is boosted
+        audio, has_speech = denoise.clean(audio)
+        if not has_speech:   # only background noise: say so, rather than let the model invent words from it
+            emit(event="heard", id=job_id, text="", reason="only background noise", audio_s=round(seconds, 2))
+            return
+        self.transcribe(job_id, audio, seconds, loudness)
 
-    def transcribe(self, job_id: int, audio, seconds: float) -> None:
+    def transcribe(self, job_id: int, audio, seconds: float, loudness=None) -> None:
         t0 = time.monotonic()
         text = self.stt(audio)
+        if loudness is not None:
+            from voice import denoise
+            if denoise.is_noise_text(text, loudness):   # a lone filler word from a quiet recording: noise, not speech
+                emit(event="heard", id=job_id, text="", reason="only background noise", audio_s=round(seconds, 2))
+                return
         emit(event="heard", id=job_id, text=text, audio_s=round(seconds, 2), stt_s=round(time.monotonic() - t0, 2))
 
     def run_jobs(self) -> None:
