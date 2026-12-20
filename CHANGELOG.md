@@ -4,6 +4,12 @@ All notable changes to JARVIS, newest first. Format: [Keep a Changelog](https://
 
 ## [Unreleased] (towards the Beta, first week of December 2026)
 
+### Changed (voice, 2026-12-20, #104)
+- With the voice on, the model on the CPU uses a third of the logical cores and speech waits for a 1.2 s head start, which stopped the stutter RK heard; the 4-step cloned voice is set (RK's choice by ear).
+- A microphone press that holds only background noise says "only background noise" and no longer produces invented words; the check was tuned on RK's real microphone. A rumble filter and level boost run before recognition.
+- Speech recognition: the torch recogniser on the GPU first, faster-whisper on the CPU as the fallback (with a file-integrity check).
+- Windows Smart App Control is off on the Beta laptop (RK's act) because it blocked the voice libraries; see the release notes.
+
 ### Added (not merged yet, towards the phone)
 - Phone access over the private network: a remote profile with an allowlist, its own conversation, a fixed port, login plus token, a lockout, `scripts/make_remote_token.py`, `scripts/remote_gate.py`, `JARVIS_REMOTE=1` in the start script (ADR-0011 A4.6, A4.7, A4.8).
 
