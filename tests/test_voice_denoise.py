@@ -31,6 +31,20 @@ class DenoiseTests(unittest.TestCase):
         noisy = self.speech + (self.rng.standard_normal(32000) * 0.03).astype("float32")
         self.assertTrue(denoise.clean(noisy)[1])
 
+    def test_room_level_noise_with_bursts_is_not_speech(self):
+        # what RK's microphone heard in a quiet room: tiny hiss with small clicks (measured peak 0.02-0.05, p95 about 0.01)
+        sig = (self.rng.standard_normal(40000) * 0.004).astype("float32")
+        sig[8000:8200] += 0.04
+        sig[22000:22300] -= 0.03
+        self.assertFalse(denoise.clean(sig)[1])
+
+    def test_a_lone_filler_from_a_quiet_recording_is_noise_but_a_real_answer_is_kept(self):
+        self.assertTrue(denoise.is_noise_text("Yeah.", 0.02))
+        self.assertTrue(denoise.is_noise_text("you", 0.01))
+        self.assertFalse(denoise.is_noise_text("Yeah.", 0.2))                       # said clearly: a real answer
+        self.assertFalse(denoise.is_noise_text("what time is it", 0.02))
+        self.assertFalse(denoise.is_noise_text("yeah open the downloads folder", 0.02))
+
     def test_quiet_speech_is_brought_up_but_never_beyond_full_scale(self):
         y, _ = denoise.clean(self.speech * 0.05)
         self.assertLessEqual(float(np.abs(y).max()), 1.0)

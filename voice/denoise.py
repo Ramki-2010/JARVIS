@@ -9,7 +9,21 @@ from scipy import signal
 RATE = 16000
 FRAME = 512          # STFT window (32 ms); hop is half
 MIN_SNR_DB = 6.0     # the loudest frames must beat the quietest frames by this much, or there is no speech
-MIN_LOUD_RMS = 0.01  # and the louder parts must be audible at all (95th-percentile level, about -40 dBFS)
+MIN_LOUD_RMS = 0.02  # and the louder parts must be audible at all (95th-percentile level, about -34 dBFS).
+#                      Measured 2026-12-20 on RK's laptop microphone in a quiet room: that level was 0.009-0.012 with nobody speaking.
+FILLERS = {"yeah", "you", "thank you", "thanks", "thanks for watching", "bye", "okay", "ok", "uh", "um", "hmm", "mm", "oh", "so", "the"}
+WEAK_LEVEL = 0.05    # below this level, a bare filler word is taken to be the recogniser's invention from noise
+
+
+def is_noise_text(text, level):
+    """True for a bare filler word ("Yeah.", "you") from a recording whose loud parts were quiet."""
+    word = "".join(c for c in text.lower() if c.isalpha() or c == " ").strip()
+    return level < WEAK_LEVEL and word in FILLERS
+
+
+def level(audio):
+    """How loud the louder parts of a recording are (95th percentile of the sample size, full scale = 1)."""
+    return float(np.percentile(np.abs(np.asarray(audio, dtype=np.float32)), 95)) if len(audio) else 0.0
 
 
 def clean(audio):

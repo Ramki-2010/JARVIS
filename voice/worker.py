@@ -254,15 +254,21 @@ class Worker:
             return
         audio = self.np.frombuffer(pcm, dtype=self.np.int16).astype(self.np.float32) / 32768.0
         from voice import denoise
+        loudness = denoise.level(audio)   # measured before the level is boosted
         audio, has_speech = denoise.clean(audio)
         if not has_speech:   # only background noise: say so, rather than let the model invent words from it
             emit(event="heard", id=job_id, text="", reason="only background noise", audio_s=round(seconds, 2))
             return
-        self.transcribe(job_id, audio, seconds)
+        self.transcribe(job_id, audio, seconds, loudness)
 
-    def transcribe(self, job_id: int, audio, seconds: float) -> None:
+    def transcribe(self, job_id: int, audio, seconds: float, loudness=None) -> None:
         t0 = time.monotonic()
         text = self.stt(audio)
+        if loudness is not None:
+            from voice import denoise
+            if denoise.is_noise_text(text, loudness):   # a lone filler word from a quiet recording: noise, not speech
+                emit(event="heard", id=job_id, text="", reason="only background noise", audio_s=round(seconds, 2))
+                return
         emit(event="heard", id=job_id, text=text, audio_s=round(seconds, 2), stt_s=round(time.monotonic() - t0, 2))
 
     def run_jobs(self) -> None:
