@@ -88,11 +88,12 @@ class Worker:
             pass
         # Speech in is optional: if its libraries cannot load (for example Windows Smart App Control blocks a
         # compiled file), the voice still speaks and the keyboard still works.
-        # The first choice is faster-whisper small.en on the CPU (ctranslate2): as accurate, loads in seconds and uses no
-        # GPU memory. The engine built on torch is the fallback: it adds no compiled library of its own, so it still works
-        # where Windows Smart App Control is on and blocks ctranslate2 (measured 2026-11-13).
+        # The engine built on torch (on the GPU) is first: measured 2026-12-20 it recognises a 5 s clip in 0.6-0.9 s every time,
+        # while faster-whisper small.en on the CPU took 1.0 s once and 5.7-7.5 s in the next five runs on the same machine.
+        # It also adds no compiled library of its own, so Windows Smart App Control has nothing new to block.
+        # faster-whisper (ctranslate2) is the fallback.
         problems = []
-        for loader in (self._load_ct2_stt, self._load_torch_stt):
+        for loader in (self._load_torch_stt, self._load_ct2_stt):
             try:
                 self.stt = loader()
                 self.stt_problem = ""
