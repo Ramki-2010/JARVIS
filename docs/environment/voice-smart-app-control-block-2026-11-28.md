@@ -43,6 +43,10 @@ A full `import torch` of 2.9.1 in a throwaway folder failed on `torch_cuda.dll` 
 2. Wait and re-test (free, no promise).
 3. Turn Smart App Control off, or run the voice inside WSL2. Both were advised against by the 2026-11-13 notes and RK's rule; sources disagree whether Smart App Control can be turned back on afterwards (UNVERIFIED).
 
-## Not done
+## Not done (at the time of the original test, 2026-11-28)
 
 No change was made to the voice environment, to Smart App Control or to any firewall rule. The voice program's own network block (WinError 10013) was respected: downloads used Windows' signed `curl.exe` into a throwaway folder, which was emptied afterwards.
+
+## Outcome (added 2026-12-20)
+
+RK chose way 3 for the Beta laptop and turned Smart App Control off themselves, on 2026-11-28; Local Claude did not touch it. With it off, the voice libraries load and the cloned voice speaks (`MEASURED`: torch 2.10.0+cu128, transformers, ctranslate2 and voxcpm import; spoken replies played in a live run; a spoken sentence was recognised word for word through the real microphone on 2026-12-20). The sections above describe the state before that change. Whether Smart App Control can be turned back on afterwards stays `UNKNOWN`; doing so is RK's act, through the Windows Security toggle only. The release notes record that JARVIS does not rely on Smart App Control during the Beta.
