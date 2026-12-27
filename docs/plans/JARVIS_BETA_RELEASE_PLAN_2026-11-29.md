@@ -1,4 +1,4 @@
-# JARVIS Beta Release Plan — target 2026-11-29 (MOVED to the first week of December 2026: see section 14, Amendment 4)
+# JARVIS Beta Release Plan — target 2026-11-29 (MOVED to 2027-01-10: see section 15, Amendment 5)
 
 **The file name keeps the original date so that every link to it stays valid. The date in force is in section 14.**
 
@@ -147,9 +147,9 @@ Owners: **LC** = Local Claude (implements, tests, opens PRs). **CC** = Cloud Cla
 | 23–26 Nov | Security validation | Focused review: new reading and intake code, injection tests, guard coverage of every new module, secret-location tests; a code-review pass | Gate 5 | B-03, B-04, B-05, B-12; findings fixed or listed | **High**: late finding | LC (review by a fresh session), CC if asked | **PR-15** fixes |
 | 24–26 Nov | RK action | First audit anchor (BR-11); decide or defer U-6 | ADR-0009 | B-11 | Medium: RK | RK | anchor PR by RK |
 | **26 Nov** | **Gate 6** | Security, integration and release validation | PR-14, PR-15 | B-01 to B-12 evidence drafted | | | |
-| 26–28 Nov (moved: 3 to 5 Dec, PROPOSED, section 14) | Release | Beta evidence note; documentation; release notes (B-13); release candidate branch; final full-suite run on a fresh clone | Gate 6 | B-02, B-13 | Medium | LC | **PR-16** docs |
+| 26–28 Nov (moved: 7 to 9 Jan 2027, PROPOSED, section 15) | Release | Beta evidence note; documentation; release notes (B-13); release candidate branch; final full-suite run on a fresh clone | Gate 6 | B-02, B-13 | Medium | LC | **PR-16** docs |
 | **28 Nov** | **Gate 7** | Release candidate frozen | PR-16 | Only blocker fixes after this point; each is a PR | | | |
-| **29 Nov** (moved: first week of December 2026, section 14) | **Gate 8** | **Beta release**: tag, release notes | Gate 7, RK's explicit instruction | RK merges and tags; `main` equals the candidate | | RK | release PR, RK-gated |
+| **29 Nov** (moved: 10 Jan 2027, section 15) | **Gate 8** | **Beta release**: tag, release notes | Gate 7, RK's explicit instruction | RK merges and tags; `main` equals the candidate | | RK | release PR, RK-gated |
 
 **Slack.** Gate dates are fixed. Slack comes only from dropping BS items and from RK responding quickly. The two items with no slack are **PR-2 acceptance (3 Nov)** and **PR-9 (bounded reading)**. If PR-2 is not accepted by 5 Nov, BR-2 to BR-5 are re-planned that day and the Beta is cut to BR-1, BR-6 to BR-10: a hardened control plane with project context and `doctor`. That is the fallback, not the plan.
 
@@ -162,9 +162,9 @@ Owners: **LC** = Local Claude (implements, tests, opens PRs). **CC** = Cloud Cla
 | 3 | 13 Nov | ADR-0010 and policy v2 accepted; notes and `resume` merged; restart test green. |
 | 4 | 19 Nov | Reading, briefs and relayed results merged; RK has used them on one real project. |
 | 5 | 23 Nov | B-06 end-to-end test green; RK ran the path by hand. |
-| 6 | 26 Nov (moved: 3 Dec, PROPOSED, section 14) | Security review done; B-01 to B-12 have recorded evidence; anchor made. |
-| 7 | 28 Nov (moved: 5 Dec, PROPOSED, section 14) | Release candidate frozen; fresh-clone run passes. |
-| 8 | 29 Nov (moved: first week of December 2026, section 14) | Beta tagged on RK's instruction. |
+| 6 | 26 Nov (moved: 7 Jan 2027, PROPOSED, section 15) | Security review done; B-01 to B-12 have recorded evidence; anchor made. |
+| 7 | 28 Nov (moved: 9 Jan 2027, PROPOSED, section 15) | Release candidate frozen; fresh-clone run passes. |
+| 8 | 29 Nov (moved: 10 Jan 2027, section 15) | Beta tagged on RK's instruction. |
 
 A missed gate is reported the same day with the cut proposed. The date is not extended silently.
 
@@ -439,3 +439,43 @@ The proposed days for Gates 6 to 8 are the old days moved by seven, which keeps 
 
 It changes no code, policy, ruleset, CODEOWNERS or governance file, enables nothing, installs nothing, tags nothing, and makes no anchor. Tagging stays RK's act.
 
+## 15. Amendment 5 (ACCEPTED, effective only when RK merges the pull request that adds it): the Beta moves to 10 January 2027
+
+**Status: ACCEPTED (2026-12-27), effective only when RK merges this change (ADR-0001 D6).** RK's chat instruction of 2026-12-27: "draft the new Beta date change for 10 January". The day was recommended by Local Claude in the same conversation; no reason for the move is recorded here. Matched trigger: **G-15** (it changes when the Beta ships). This block is a claim by the drafting session; RK's merge confirms or corrects it.
+
+**The December date was missed.** No Beta was tagged in the first week of December 2026 (section 14). Section 6 says a missed gate is reported the same day and the date is not extended silently. No amendment or report moving the date was made in that week; this one is written on 2026-12-27, after the window had passed.
+
+### 15.1 What changes
+
+| Item | Section 14 | Now |
+|---|---|---|
+| Beta target (Gate 8) | 1 to 7 Dec 2026 (6 Dec PROPOSED) | **10 Jan 2027** (RK's word) |
+| Gate 6, security and release validation | 3 Dec (PROPOSED) | 7 Jan 2027 (PROPOSED) |
+| Gate 7, release candidate frozen | 5 Dec (PROPOSED) | 9 Jan 2027 (PROPOSED) |
+| B-10 clean install on the old laptop (at the freeze) | 3 Dec (PROPOSED) | 7 Jan 2027 (PROPOSED) |
+| B-11 first audit anchor, D-7 | by 3 Dec (PROPOSED) | by 7 Jan 2027 (PROPOSED) |
+| D-8 final release instruction | the Gate 8 day RK chooses | 10 Jan 2027 |
+
+The proposed days are section 14's moved by 35, which keeps their spacing and weekdays. They are the drafting session's proposal, not RK's word.
+
+### 15.2 What does not change
+
+- **Scope.** Nothing is added and nothing is removed. **Scope is cut, never acceptance criteria.**
+- **Acceptance.** B-01 to B-13 and BU-1 to BU-12 are unchanged, and every item still needs its own evidence. A criterion not run is NOT VERIFIED.
+- **Gates 1 to 5.** Their dates stay as written. This amendment does not assess whether they were met.
+- **Accepted ADRs and MCAs.** Not edited. Where ADR-0014 and MCA-002 name the first week of December, read it as the Gate 8 date in force, which is the one in 15.1.
+- **The audit anchor path, the ruleset and the governance files.** Untouched by this change.
+
+### 15.3 Open points that this amendment does not decide
+
+- **B-10.** Whether it is run on the old laptop by 7 Jan or set aside is RK's decision. Setting it aside would depart from "scope is cut, never acceptance criteria", so it needs RK's explicit word and its own record. It is not waived here.
+- **Phone access (ADR-0011 Amendment 4).** Built and merged since section 14 was written (pull request 99), not tried on a real phone. Nothing in this plan makes it required for the Beta.
+- **A rehearsal of the full Beta** (voice, model and dashboard together, with RK's own voice) and the drills in `docs/beta/BETA_RELEASE_PROCEDURE.md` section D: still required before the tag. No earlier result is claimed here.
+
+### 15.4 Documents changed with this amendment
+
+`CHANGELOG.md`, `START HERE.md`, `docs/beta/BETA_SECURITY_AND_RELEASE_NOTES.md`, `docs/beta/BETA_RELEASE_PROCEDURE.md` and `docs/plans/OLD_LAPTOP_NEXT_STEPS_2026-11-13.md`: forward-looking dates only.
+
+### 15.5 What this section does not do
+
+It changes no code, policy, ruleset, CODEOWNERS or governance file, enables nothing, installs nothing, tags nothing, and makes no anchor. Tagging stays RK's act.

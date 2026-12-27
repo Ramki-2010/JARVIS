@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to JARVIS, newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No release has been cut: the Beta target moved on 2026-11-26 from 2026-11-29 to the first week of December 2026 (Beta plan Amendment 4) and tagging it is RK's act (`docs/beta/BETA_RELEASE_PROCEDURE.md`). Numbers are pull requests. Built from the list of merged pull requests on 2026-11-20, not from memory.
+All notable changes to JARVIS, newest first. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). No release has been cut: the Beta target moved on 2026-12-27 to 2027-01-10 (Beta plan Amendment 5; the first week of December 2026 passed without a tag) and tagging it is RK's act (`docs/beta/BETA_RELEASE_PROCEDURE.md`). Numbers are pull requests. Built from the list of merged pull requests on 2026-11-20, not from memory.
 
-## [Unreleased] (towards the Beta, first week of December 2026)
+## [Unreleased] (towards the Beta, 2027-01-10)
 
 ### Changed (voice, 2026-12-20, #104)
 - With the voice on, the model on the CPU uses a third of the logical cores and speech waits for a 1.2 s head start, which stopped the stutter RK heard; the 4-step cloned voice is set (RK's choice by ear).
@@ -14,6 +14,7 @@ All notable changes to JARVIS, newest first. Format: [Keep a Changelog](https://
 - Phone access over the private network: a remote profile with an allowlist, its own conversation, a fixed port, login plus token, a lockout, `scripts/make_remote_token.py`, `scripts/remote_gate.py`, `JARVIS_REMOTE=1` in the start script (ADR-0011 A4.6, A4.7, A4.8).
 
 ### Decided (documents only)
+- The Beta date moves to 2027-01-10, on RK's word of 2026-12-27. The first week of December 2026 passed without a tag. Scope and acceptance are unchanged (Beta plan Amendment 5).
 - The Beta date moves from 2026-11-29 to the first week of December 2026, on RK's word of 2026-11-26. Scope and acceptance are unchanged (Beta plan Amendment 4).
 - Phone access over a private network, phone keyboard dictation, a remote allowlist profile, a login plus a long-lived token, and (A4.7) notes and to-dos from the phone, with confirmations bound to the side that proposed them (ADR-0011 Amendment 4, #82, #87, #88, #90). Built later in #99.
 - ADR-0016, notes about sir, is in the register as PROPOSED (#93); nothing of it is built. Whether it is accepted is RK's decision.
